@@ -1,0 +1,17 @@
+{
+  "name": "@flagforge/api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@flagforge/shared": "workspace:*",
+    "fastify": "^5.12.10"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "tsx": "^4.23.16"
+  }
+}
