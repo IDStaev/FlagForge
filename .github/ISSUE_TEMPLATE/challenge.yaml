@@ -1,0 +1,33 @@
+name: Challenge
+description: A new CTF challenge
+labels: [challenge]
+body:
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options: [Web, Crypto, Forensics, Pwn, AI]
+    validations:
+      required: true
+  - type: input
+    id: points
+    attributes:
+      label: Base points
+      placeholder: '200'
+    validations:
+      required: true
+  - type: textarea
+    id: vulnerability
+    attributes:
+      label: Vulnerability
+      description: What is broken on purpose? Never write the real flag here, this repo is public.
+    validations:
+      required: true
+  - type: checkboxes
+    id: deliverables
+    attributes:
+      label: Deliverables
+      options:
+        - label: Docker image that runs as a non-root user
+        - label: SOLUTION.md
+        - label: Automated solver script
