@@ -55,7 +55,7 @@ export default defineConfig([
     },
   },
 
-  // Root config files (eslint.config.js, commitlint.config.js)
+  // Root config files (e.g. eslint.config.js)
   {
     files: ['*.js'],
     extends: [js.configs.recommended, tseslint.configs.disableTypeChecked], // turn typed rules off for these files
