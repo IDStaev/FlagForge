@@ -21,6 +21,7 @@
     "db:up": "docker compose up -d --wait",
     "db:down": "docker compose down",
     "db:migrate": "pnpm --filter @flagforge/db exec prisma migrate dev",
+    "db:generate": "pnpm --filter @flagforge/db exec prisma generate",
     "prepare": "husky"
   },
   "devDependencies": {
