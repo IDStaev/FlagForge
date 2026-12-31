@@ -10,3 +10,5 @@ allowBuilds: # dependencies allowed to run install scripts
   esbuild: true # Vite and tsup
   argon2: true # password hashing (native code)
   puppeteer: true # admin-bot (downloads Chrome)
+  prisma: true # database toolkit
+  '@prisma/engines': true # Prisma's migration engine

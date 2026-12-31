@@ -1,0 +1,165 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  PLAYER
+  CAPTAIN
+  ADMIN
+}
+
+enum Category {
+  WEB
+  CRYPTO
+  FORENSICS
+  PWN
+  AI
+}
+
+enum InstanceStatus {
+  QUEUED
+  STARTING
+  RUNNING
+  STOPPED
+  FAILED
+}
+
+model User {
+  id           String      @id @default(uuid(7)) @db.Uuid
+  email        String      @unique
+  passwordHash String?     @map("password_hash")
+  githubId     String?     @unique @map("github_id")
+  role         Role        @default(PLAYER)
+  teamId       String?     @map("team_id") @db.Uuid
+  createdAt    DateTime    @default(now()) @map("created_at") @db.Timestamptz
+
+  team         Team?     @relation("TeamMembers", fields: [teamId], references: [id])
+  captainOf    Team?     @relation("TeamCaptain")
+  solves       Solve[]
+  submissions  Submission[]
+  auditLogs    AuditLog[]
+
+  @@index([teamId])
+  @@map("users")
+}
+
+model Team {
+  id          String       @id @default(uuid(7)) @db.Uuid
+  name        String       @unique
+  inviteCode  String       @unique @map("invite_code")
+  captainId   String       @unique @map("captain_id") @db.Uuid
+
+  captain     User         @relation("TeamCaptain", fields: [captainId], references: [id])
+  members     User[]       @relation("TeamMembers")
+  instances   Instance[]
+  solves      Solve[]
+  submissions Submission[]
+  hintLogs    HintLog[]
+
+  @@map("teams")
+}
+
+model Challenge {
+  id          String          @id @default(uuid(7)) @db.Uuid
+  slug        String          @unique
+  name        String
+  category    Category
+  basePoints  Int             @map("base_points")
+  flagHash    String?         @map("flag_hash")
+  image       String?
+  port        Int?
+  ttlMinutes  Int             @default(45) @map("ttl_minutes")
+  hidden      Boolean         @default(true)
+
+  instances   Instance[]
+  solves      Solve[]
+  submissions Submission[]
+  hintLogs    HintLog[]
+
+  @@map("challenges")
+}
+
+model Instance {
+  id          String           @id @default(uuid(7)) @db.Uuid
+  teamId      String           @map("team_id") @db.Uuid
+  challengeId String           @map("challenge_id") @db.Uuid
+  namespace   String           @unique
+  url         String?
+  status      InstanceStatus   @default(QUEUED)
+  expiresAt   DateTime         @map("expires_at") @db.Timestamptz
+
+  team        Team             @relation(fields: [teamId], references: [id])
+  challenge   Challenge        @relation(fields: [challengeId], references: [id])
+
+  @@index([teamId])
+  @@index([status, expiresAt])
+  @@map("instances")
+}
+
+model Solve {
+  id            String   @id @default(uuid(7)) @db.Uuid
+  teamId        String   @map("team_id") @db.Uuid
+  challengeId   String   @map("challenge_id") @db.Uuid
+  userId        String   @map("user_id") @db.Uuid
+  pointsAwarded Int      @map("points_awarded")
+  solvedAt      DateTime @default(now()) @map("solved_at") @db.Timestamptz
+
+  team      Team      @relation(fields: [teamId], references: [id])
+  challenge Challenge @relation(fields: [challengeId], references: [id])
+  user      User      @relation(fields: [userId], references: [id])
+
+  @@unique([teamId, challengeId])
+  @@map("solves")
+}
+
+model Submission {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  teamId      String    @map("team_id") @db.Uuid
+  challengeId String    @map("challenge_id") @db.Uuid
+  userId      String    @map("user_id") @db.Uuid
+  correct     Boolean
+  ip          String
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz
+
+  team        Team      @relation(fields: [teamId], references: [id])
+  challenge   Challenge @relation(fields: [challengeId], references: [id])
+  user        User      @relation(fields: [userId], references: [id])
+
+  @@index([teamId, createdAt])
+  @@map("submissions")
+}
+
+model HintLog {
+  id          String     @id @default(uuid(7)) @db.Uuid
+  teamId      String     @map("team_id") @db.Uuid
+  challengeId String     @map("challenge_id") @db.Uuid
+  prompt      String
+  response    String
+  leakedFlag  Boolean    @default(false) @map("leaked_flag")
+  createdAt   DateTime   @default(now()) @map("created_at") @db.Timestamptz
+
+  team        Team       @relation(fields: [teamId], references: [id])
+  challenge   Challenge  @relation(fields: [challengeId], references: [id])
+
+  @@index([teamId, challengeId])
+  @@map("hint_logs")
+}
+
+model AuditLog {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  actorId   String?   @map("actor_id") @db.Uuid
+  action    String
+  target    String?
+  ip        String?
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz
+
+  actor     User?     @relation(fields: [actorId], references: [id])
+
+  @@index([createdAt])
+  @@map("audit_log")
+}
